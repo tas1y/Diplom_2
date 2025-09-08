@@ -8,11 +8,20 @@ fake = Faker()
 @allure.feature("Регистрация пользователя")
 class TestRegisterUser:
     @allure.title("Регистрация уникального пользователя")
-    @allure.description("Тест успешной регистрации уникального пользователя")
-    def test_register_unique_user(self, registered_user):
-        with allure.step("Проверить что данные пользователя успешно созданы"):
-            assert registered_user['email'] is not None
-            assert registered_user['token'] is not None
+    def test_register_unique_user(self, cleanup_user):
+        email = f"test_{fake.email()}"
+        password = fake.password(length=12)
+        name = fake.first_name()
+
+        with allure.step("Отправить запрос на регистрацию нового пользователя"):
+            response = UserMethods.register_user(email, password, name)
+            response_data = response.json()
+            cleanup_user["token"] = response_data['accessToken']
+
+        with allure.step("Проверить, что ответ содержит email и token"):
+            assert response.status_code == 200
+            assert response_data['user']['email'] == email
+            assert 'accessToken' in response_data and response_data['accessToken'] is not None
 
     @allure.title("Регистрация существующего пользователя")
     @allure.description("Тест попытки регистрации с учетными данными существующего пользователя")

@@ -40,3 +40,10 @@ def ingredient_ids():
     ingredients_response = OrderMethods.get_ingredients()
     ingredients = ingredients_response.json()['data']
     return [ingredient['_id'] for ingredient in ingredients[:2]]
+
+@pytest.fixture
+def cleanup_user():
+    user_data = {"token": None}
+    yield user_data
+    if user_data["token"]:
+        UserMethods.delete_user(user_data["token"])
